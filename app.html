@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plataforma — Maternar Santa-mariense</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/assets/maternar-favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/chat.css"><link rel="stylesheet" href="/agenda.css"><link rel="stylesheet" href="/mobile-navigation.css">
+<script src="/app.js" type="module"></script>
+<link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div id="estado-inicial" role="status">Carregando sua plataforma…</div>
+<div id="plataforma" hidden>
+<div class="mobile-toolbar"><button type="button" id="abrir-menu" aria-label="Abrir menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button><div class="mobile-toolbar-brand"><span class="logo-maternar logo-maternar--simbolo" aria-hidden="true"><img src="/logo_maternar.png" alt="" width="2000" height="2000"></span><span>Maternar<small>Santa-mariense</small></span></div></div>
+<aside id="navegacao-lateral"><div class="topo">
+<button type="button" class="mobile-close" id="fechar-menu" aria-label="Fechar menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+<a class="marca" href="#inicio"><span class="logo-maternar logo-maternar--simbolo" aria-hidden="true"><img src="/logo_maternar.png" alt="" width="2000" height="2000"></span><span>Maternar<small>Santa-mariense</small></span></a>
+<p class="rotulo">EDUCAÇÃO E CUIDADO EM REDE</p>
+</div><nav id="menu" aria-label="Navegação principal"></nav>
+<div class="rodape"><span id="nome-usuario"></span><small id="unidade-usuario"></small><button id="sair" class="discreto">Sair da plataforma</button></div>
+</aside>
+<main>
+<header class="barra"><form id="busca-global" role="search"><label class="sr" for="termo-global">Buscar na plataforma</label><input id="termo-global" name="q" type="search" placeholder="Buscar cursos, materiais e projetos" minlength="2" required><button>Buscar</button></form><a href="#perfil">Meu perfil</a></header>
+<div class="cabecalho"><p class="rotulo" id="contexto">REDE MUNICIPAL DE SAÚDE</p><h1 id="titulo" tabindex="-1">Início</h1><p id="descricao"></p></div>
+<div id="conteudo" tabindex="-1" aria-live="polite"></div>
+<footer class="rodape-institucional">
+<div class="logos-institucionais" aria-label="Instituições parceiras">
+<img src="/logo_materno.png" alt="Saúde Materno Infantil — PPGSMI" loading="lazy" decoding="async">
+<img src="/logo_ufn.png" alt="Universidade Franciscana — UFN" loading="lazy" decoding="async">
+<img class="logo-gestar" src="/logo_gestar.png" alt="GESTAR — Núcleo de Estudos, Pesquisa e Extensão em Saúde Materno Infantil" loading="lazy" decoding="async">
+<img src="/logo_ninmahub.png" alt="NINMA Hub" loading="lazy" decoding="async">
+<img src="/logo_nepes.jpg" alt="NEPeS — Núcleo de Educação Permanente em Saúde" loading="lazy" decoding="async">
+<img src="/logo_prefeitura.png" alt="Prefeitura de Santa Maria" loading="lazy" decoding="async">
+</div>
+<span>UFN · GESTAR · PPGSMI · NEPeS — Prefeitura de Santa Maria</span>
+</footer>
+</main>
+</div>
+<div id="mensagem" role="status" hidden></div>
+<dialog id="certificado"><button id="fechar-certificado" class="discreto">Fechar</button><div id="folha-certificado"></div><button id="imprimir-certificado">Imprimir / salvar em PDF</button></dialog>
+</body></html>

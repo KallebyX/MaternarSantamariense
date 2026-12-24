@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maternar Santa-mariense — plataforma da rede materno-infantil</title>
+<meta name="description" content="Educação permanente, protocolos no acervo e acervo da rede materno-infantil de Santa Maria. UFN / PPGSMI em parceria com o NEPeS — Prefeitura de Santa Maria.">
+<link rel="icon" href="/assets/maternar-favicon.svg" type="image/svg+xml">
+<style>
+  /* Fonte do sistema: a VM roda em rede privada, sem acesso a CDN de fontes. */
+  :root{
+    --azul:#153A62; --azul-medio:#1E4A7A; --rosa:#D42E5B; --rosa-claro:#F0A8BE;
+    --fundo:#F1F5FA; --branco:#fff; --borda:#D8E3EE; --texto:#153A62;
+    --texto-suave:#5A7286; --texto-fraco:#526B7B;
+    --sombra:0 8px 26px rgba(21,58,98,.12);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:var(--altura-cabecalho,100px)}
+  body{margin:0;background:var(--fundo);color:var(--texto);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.55}
+  a{color:var(--azul-medio);text-decoration:none}
+  a:hover{color:var(--rosa)}
+  h1,h2,h3{letter-spacing:-.025em;text-wrap:pretty;margin:0}
+  img{max-width:100%}
+  .container{max-width:1160px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+
+  /* ------------------------------------------------------------- cabeçalho */
+  header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--borda);padding-top:env(safe-area-inset-top)}
+  .barra{display:flex;align-items:center;gap:18px;padding:12px 0}
+  .marca{display:flex;align-items:center;gap:14px;min-width:0}
+  .marca img{display:block}
+  nav.menu{margin-left:auto;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  nav.menu a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:500;color:var(--texto-suave)}
+  nav.menu a:hover{color:var(--azul)}
+  nav.menu a.btn-primario,nav.menu a.btn-primario:hover{color:#fff} /* vence a cor do menu */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:600;
+    cursor:pointer;font-family:inherit;min-height:44px;line-height:1.4;transition:filter .15s,background .15s}
+  .btn-primario{background:var(--rosa);color:#fff}
+  .btn-primario:hover{filter:brightness(1.07);color:#fff}
+  .btn-escuro{background:var(--azul);color:#fff}
+  .btn-escuro:hover{filter:brightness(1.15);color:#fff}
+  .btn-linha{background:#F7FAFD;color:var(--azul-medio);border:1px solid #CFDDEA}
+  .btn-linha:hover{border-color:var(--azul-medio)}
+  .btn[disabled]{opacity:.6;cursor:progress}
+  #menu-alternar{display:none;flex-shrink:0}
+  #menu-alternar svg{width:20px;height:20px;flex-shrink:0}
+  #menu-alternar .icone-fechar{display:none}
+  #menu-alternar[aria-expanded=true] .icone-abrir{display:none}
+  #menu-alternar[aria-expanded=true] .icone-fechar{display:block}
+  [hidden]{display:none!important}
+
+  /* ------------------------------------------------------------------ hero */
+  .hero{background:var(--azul);color:#F1F5FA;padding:64px 0 72px}
+  .hero-grade{display:grid;gap:44px;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);align-items:center}
+  .hero h1{font-size:clamp(32px,4.6vw,50px);line-height:1.08;font-weight:600;margin:18px 0 20px}
+  .hero p.chamada{margin:0 0 30px;font-size:16px;color:#B7C6D4;max-width:50ch}
+  .hero .acoes{display:flex;gap:12px;flex-wrap:wrap}
+  .numeros{display:flex;gap:34px;flex-wrap:wrap;margin-top:40px;
+    border-top:1px solid #2C557F;padding-top:24px}
+  .numeros div span{display:block;font-size:29px;font-weight:600}
+  .numeros div small{font-size:12px;color:#8FA0AE}
+  .cartao-marca{background:#fff;border-radius:16px;padding:22px 26px;
+    box-shadow:0 10px 30px rgba(9,26,45,.3);display:flex;align-items:center;
+    gap:20px;flex-wrap:wrap;justify-content:center}
+
+  /* --------------------------------------------------------------- seções */
+  section{padding:66px 0}
+  section.claro{background:var(--branco);border-top:1px solid var(--borda);border-bottom:1px solid var(--borda)}
+  .titulo-secao{max-width:60ch;margin-bottom:34px}
+  .titulo-secao h2{font-size:clamp(24px,3vw,33px);font-weight:600;margin:10px 0 12px}
+  .titulo-secao p{margin:0;color:var(--texto-suave);font-size:15.5px}
+  .grade{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr))}
+  .cartao{background:var(--branco);border:1px solid var(--borda);border-radius:16px;
+    padding:24px;box-shadow:var(--sombra)}
+  section.claro .cartao{background:#FAFCFE}
+  .cartao h3{font-size:17px;font-weight:600;margin:14px 0 8px}
+  .cartao p{margin:0;font-size:14px;color:var(--texto-suave)}
+  .selo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+    font-size:19px;background:#E8F0F8}
+  .fichas{display:flex;flex-wrap:wrap;gap:9px}
+  .ficha{border:1px solid var(--borda);background:var(--branco);border-radius:999px;
+    padding:7px 14px;font-size:13px;font-weight:500;color:var(--azul-medio)}
+  .ficha b{font-weight:600;color:var(--texto-fraco);margin-left:6px;font-size:12px}
+
+  /* --------------------------------------------------------------- acesso */
+  .acesso{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));align-items:start}
+  label{display:block;font-size:12px;font-weight:600;color:#41576D;margin:14px 0 6px}
+  input,select{width:100%;padding:11px 13px;border:1px solid #CFDDEA;border-radius:10px;
+    font-size:16px;font-family:inherit;color:var(--texto);background:#fff;min-height:44px;scroll-margin-block:100px 24px}
+  input:focus,select:focus{outline:2px solid #BBD2E8;outline-offset:1px;border-color:var(--azul-medio)}
+  form .btn{width:100%;margin-top:20px}
+  .aviso{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:13.5px;display:none}
+  .aviso.erro{display:block;background:#FDECF1;color:#A31842;border:1px solid #F6C9D7}
+  .aviso.ok{display:block;background:#EAF6EF;color:#1D6A42;border:1px solid #C3E4D2}
+  .aviso.info{display:block;background:#EDF3FA;color:#1E4A7A;border:1px solid #CFDDEA}
+  .dica{font-size:12.5px;color:var(--texto-fraco);margin:12px 0 0}
+
+  /* --------------------------------------------------------------- rodapé */
+  footer{background:var(--branco);border-top:1px solid var(--borda);padding:30px 0 max(30px,env(safe-area-inset-bottom))}
+  .rodape{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+  .logos{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .logos img{display:block}
+  .logos .logo-gestar{width:196px;max-width:100%;height:auto}
+  .divisor{width:1px;height:30px;background:#DFE9F2}
+  .rodape small{color:var(--texto-fraco);font-size:12px}
+
+  @media (max-width:880px){
+    .barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}
+    .marca{gap:10px}
+    .marca .divisor{display:none}
+    .marca .logo-maternar--simbolo{width:38px}
+    .marca .mono{font-size:9px;letter-spacing:.08em;margin-top:3px}
+    #menu-alternar{display:inline-flex;padding:10px 12px;font-size:13px}
+    nav.menu{grid-column:1/-1;flex-direction:column;align-items:stretch;gap:4px;width:100%;margin:0;padding:4px 0;max-height:min(65dvh,380px);overflow-y:auto;overscroll-behavior:contain}
+    nav.menu a{padding:10px 12px;border-radius:8px}
+    nav.menu a:hover{background:#edf3fa}
+    nav.menu a.btn-primario:hover{background:var(--rosa)}
+    header.menu-pronto nav.menu{display:none}
+    header.menu-pronto.menu-aberto nav.menu{display:flex}
+    .hero-grade{grid-template-columns:1fr}
+    .hero{padding:40px 0 48px}
+    .hero-grade{gap:30px}
+    .numeros{display:grid;grid-template-columns:1fr 1fr;gap:20px 18px;margin-top:28px}
+    .cartao-marca{padding:20px}
+    .cartao-marca .logo-maternar--completa{width:min(100%,235px)}
+    section{padding:48px 0}
+  }
+  @media(max-width:480px){.container{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}.barra{padding-top:10px;padding-bottom:10px}.marca{gap:8px}.marca>div:last-child>div:first-child{font-size:13px!important}.marca .mono{font-size:8px;letter-spacing:.04em}.cartao{padding:18px}.hero h1{font-size:32px;line-height:1.15}.hero .acoes{display:grid;grid-template-columns:1fr}.hero .mono{font-size:10px;letter-spacing:.09em}.logos{gap:18px 14px}.rodape{gap:24px}.rodape>.logos{width:100%}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+  .cartao,.hero-grade>div,.titulo-secao,.rodape>div{min-width:0;overflow-wrap:anywhere}input,select{min-width:0;max-width:100%}
+  :focus-visible{outline:3px solid #ba2851;outline-offset:3px}
+</style>
+<link rel="stylesheet" href="/brand.css">
+</head>
+<body>
+
+<header>
+  <div class="container barra">
+    <div class="marca">
+      <span class="logo-maternar logo-maternar--simbolo" aria-hidden="true"><img src="/logo_maternar.png" alt="" width="2000" height="2000"></span>
+      <div class="divisor"></div>
+      <div>
+        <div style="font-weight:600;font-size:15px;line-height:1.2">Maternar Santa-mariense</div>
+        <div class="mono" style="color:var(--texto-fraco)">Rede materno-infantil</div>
+      </div>
+    </div>
+    <button id="menu-alternar" class="btn btn-linha" type="button" aria-label="Abrir menu" aria-controls="menu-principal" aria-expanded="false" hidden>
+      <svg class="icone-abrir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg class="icone-fechar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      <span>Menu</span>
+    </button>
+    <nav class="menu" id="menu-principal" aria-label="Navegação principal">
+      <a href="#plataforma">A plataforma</a>
+      <a href="#areas">Áreas</a>
+      <a href="#certificado">Certificados</a>
+      <a href="#projeto">O projeto</a>
+      <a class="btn btn-primario" href="#acesso">Entrar</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="container hero-grade">
+    <div>
+      <div class="mono" style="color:var(--rosa-claro)">Plataforma de saúde materno-infantil</div>
+      <h1>Cuidar de quem cuida das primeiras horas de vida.</h1>
+      <p class="chamada">Educação permanente, protocolos no acervo, acervo técnico e comunicação
+        entre as equipes da rede materno-infantil de Santa Maria — em um só lugar.</p>
+      <div class="acoes">
+        <a class="btn btn-primario" href="#acesso">Entrar na plataforma</a>
+        <a class="btn btn-linha" href="#solicitar">Solicitar acesso</a>
+      </div>
+      <div class="numeros">
+        <div><span data-numero="profissionais">—</span><small>profissionais</small></div>
+        <div><span data-numero="protocolos">—</span><small>protocolos no acervo</small></div>
+        <div><span data-numero="capacitacoes">—</span><small>cursos publicados</small></div>
+        <div><span data-numero="materiais">—</span><small>materiais no acervo</small></div>
+      </div>
+    </div>
+    <div>
+      <div class="cartao-marca">
+        <span class="logo-maternar logo-maternar--completa"><img src="/logo_maternar.png" alt="Maternar Santa-mariense" width="2000" height="2000"></span>
+      </div>
+      <div class="logos" style="margin-top:26px;justify-content:center">
+        <img src="logo_ufn.png" alt="Universidade Franciscana" style="height:40px;background:#fff;border-radius:9px;padding:5px">
+        <img src="logo_ninmahub.png" alt="NinMaHub — Núcleo de Inovação Materno Infantil UFN" style="height:40px;border-radius:8px;background:#fff;padding:3px 6px">
+        <img src="logo_nepes.jpg" alt="NEPeS — Núcleo de Educação Permanente em Saúde" style="height:40px;border-radius:8px">
+        <img src="logo_prefeitura.png" alt="Prefeitura Municipal de Santa Maria" style="height:44px">
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="plataforma">
+  <div class="container">
+    <div class="titulo-secao">
+      <div class="mono" style="color:var(--rosa)">O que você encontra</div>
+      <h2>Uma plataforma para a rotina de quem atende mãe e bebê</h2>
+      <p>Tudo o que a equipe precisa consultar, estudar e comprovar — organizado por
+        área de política pública e mantido pela coordenação do NEPeS.</p>
+    </div>
+    <div class="grade">
+      <div class="cartao"><div class="selo">📚</div><h3>Acervo por política pública</h3>
+        <p>Protocolos, cadernos e fluxogramas do Ministério da Saúde e da rede municipal,
+          separados por área para consulta pela equipe.</p></div>
+      <div class="cartao"><div class="selo">🎓</div><h3>Qualifica Profissional</h3>
+        <p>Materiais de estudo organizados por tema, além de cursos publicados pela
+          coordenação com aulas e carga horária definida.</p></div>
+      <div class="cartao"><div class="selo">🏅</div><h3>Certificados verificáveis</h3>
+        <p>A conclusão de todas as aulas de um curso publicado permite emitir
+          certificado com código de verificação pública.</p></div>
+      <div class="cartao"><div class="selo">🔬</div><h3>Produtos e ferramentas</h3>
+        <p>Aplicativos da UFN, portais e publicações de referência, com acesso
+          aos respectivos materiais e serviços.</p></div>
+      <div class="cartao"><div class="selo">🗂️</div><h3>Projetos de pesquisa</h3>
+        <p>Registros atuais e históricos do NEPeS, com busca por ano e instituição
+          e as situações informadas na fonte.</p></div>
+      <div class="cartao"><div class="selo">💬</div><h3>Comunicação da rede</h3>
+        <p>Canais por serviço, avisos da coordenação e agenda de eventos —
+          para a informação chegar a todos os turnos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="claro" id="areas">
+  <div class="container">
+    <div class="titulo-secao">
+      <div class="mono" style="color:var(--rosa)">Acervo</div>
+      <h2>Áreas de políticas públicas de saúde</h2>
+      <p>O acervo é organizado nas áreas abaixo. O número indica quantos materiais
+        estão publicados em cada uma.</p>
+    </div>
+    <div class="fichas" id="lista-areas">
+      <span class="ficha">Carregando áreas…</span>
+    </div>
+    <div class="grade" id="lista-produtos" style="margin-top:34px"></div>
+  </div>
+</section>
+
+<section id="acesso">
+  <div class="container">
+    <div class="titulo-secao">
+      <div class="mono" style="color:var(--rosa)">Acesso</div>
+      <h2>Entrar na plataforma</h2>
+      <p>O acesso é restrito às equipes da rede materno-infantil de Santa Maria.
+        Use suas credenciais institucionais; se ainda não tem conta, solicite o
+        cadastro e a coordenação libera o acesso.</p>
+    </div>
+    <div class="acesso">
+      <div class="cartao">
+        <h3 style="margin-top:0">Já tenho conta</h3>
+        <form id="form-login" autocomplete="on">
+          <label for="login-email">E-mail de acesso</label>
+          <input id="login-email" name="email" type="email" required placeholder="seu@email.com" autocomplete="username">
+          <label for="login-senha">Senha</label>
+          <input id="login-senha" name="senha" type="password" required minlength="8" placeholder="••••••••" autocomplete="current-password">
+          <button class="btn btn-escuro" type="submit">Entrar</button>
+        <button type="button" class="btn" id="recuperar-senha">Esqueci minha senha</button>
+</form>
+        <div class="aviso" id="aviso-login" role="status"></div>
+        <p class="dica">Informe seu e-mail e use “Esqueci minha senha” para receber um link de redefinição válido por 1 hora.</p>
+      </div>
+
+      <div class="cartao" id="solicitar">
+        <h3 style="margin-top:0">Solicitar acesso</h3>
+        <form id="form-registro">
+          <label for="reg-nome">Nome completo</label>
+          <input id="reg-nome" name="nome" required placeholder="Como consta no seu registro profissional" autocomplete="name">
+          <label for="reg-email">E-mail de acesso</label>
+          <input id="reg-email" name="email" type="email" required placeholder="seu@email.com" autocomplete="email">
+          <label for="reg-unidade">Unidade / serviço</label>
+          <input id="reg-unidade" name="unidade" placeholder="UBS, hospital, maternidade…" autocomplete="organization">
+          <label for="reg-cargo">Cargo ou função</label>
+          <input id="reg-cargo" name="cargo" placeholder="Enfermeira obstétrica, ACS, médico…" autocomplete="organization-title">
+          <label for="reg-senha">Crie uma senha</label>
+          <input id="reg-senha" name="senha" type="password" required minlength="8" placeholder="Mínimo 8 caracteres, com letras e números" autocomplete="new-password">
+          <button class="btn btn-primario" type="submit">Enviar solicitação</button>
+        </form>
+        <div class="aviso" id="aviso-registro" role="status"></div>
+      </div>
+
+      <div class="cartao" id="certificado">
+        <h3 style="margin-top:0">Verificar certificado</h3>
+        <p style="font-size:14px;color:var(--texto-suave);margin:0">
+          Consulta pública: informe o código impresso no certificado para confirmar
+          a autenticidade, o curso e a carga horária.</p>
+        <form id="form-certificado">
+          <label for="cert-codigo">Código de verificação</label>
+          <input id="cert-codigo" name="codigo" required placeholder="MSM-2026-XXXXXXXX" style="text-transform:uppercase" autocapitalize="characters" spellcheck="false">
+          <button class="btn btn-linha" type="submit">Verificar</button>
+        </form>
+        <div class="aviso" id="aviso-certificado" role="status"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="claro" id="projeto">
+  <div class="container">
+    <div class="titulo-secao">
+      <div class="mono" style="color:var(--rosa)">O projeto</div>
+      <h2>UFN · PPGSMI em parceria com o NEPeS</h2>
+      <p>A plataforma nasce no Programa de Pós-Graduação em Saúde Materno-Infantil da
+        Universidade Franciscana, junto ao NinMaHub — Núcleo de Inovação Materno
+        Infantil, em parceria com o NEPeS (Núcleo de Educação Permanente em Saúde) da
+        Prefeitura Municipal de Santa Maria, responsável pelos protocolos, pelas
+        capacitações e pela autorização das pesquisas na rede.</p>
+    </div>
+    <div class="grade">
+      <div class="cartao"><h3 style="margin-top:0">Educação permanente</h3>
+        <p>Formação continuada desenhada com quem está na ponta, respeitando os turnos
+          e a rotina dos serviços.</p></div>
+      <div class="cartao"><h3 style="margin-top:0">Acervo para consulta</h3>
+        <p>Protocolos e materiais organizados por área, com a situação de revisão
+          e as informações de versão registradas pela coordenação.</p></div>
+      <div class="cartao"><h3 style="margin-top:0">Infraestrutura institucional</h3>
+        <p>A plataforma está hospedada na UFN, com conexão HTTPS e acesso autenticado
+          para as equipes autorizadas.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container rodape">
+    <div class="logos">
+      <img src="logo_materno.png" alt="Saúde Materno-Infantil — PPGSMI" style="height:42px">
+      <div class="divisor"></div>
+      <img src="logo_ufn.png" alt="Universidade Franciscana" style="height:32px">
+      <img class="logo-gestar" src="logo_gestar.png" width="4945" height="1741" alt="GESTAR — Núcleo de Estudos, Pesquisa e Extensão em Saúde Materno Infantil da Universidade Franciscana" loading="lazy" decoding="async">
+      <img src="logo_ninmahub.png" alt="NinMaHub — Núcleo de Inovação Materno Infantil UFN" style="height:34px;border-radius:8px;background:#fff;padding:3px 6px">
+      <img src="logo_nepes.jpg" alt="NEPeS — Núcleo de Educação Permanente em Saúde" style="height:34px;border-radius:8px">
+      <img src="logo_prefeitura.png" alt="Prefeitura Municipal de Santa Maria" style="height:40px">
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <a class="btn btn-linha" href="app.html">Plataforma</a>
+      <a class="btn btn-linha" href="painel.html">Painel de gestão</a>
+      <small>UFN · GESTAR · PPGSMI · NEPeS — Prefeitura de Santa Maria</small>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Menu compacto mantém as seções disponíveis também no celular. */
+const cabecalho = document.querySelector('header');
+const botaoMenu = document.getElementById('menu-alternar');
+const menuPrincipal = document.getElementById('menu-principal');
+function atualizarAlturaCabecalho() {
+  if (!cabecalho.classList.contains('menu-aberto')) {
+    document.documentElement.style.setProperty('--altura-cabecalho', (cabecalho.offsetHeight + 16) + 'px');
+  }
+}
+function abrirMenu(aberto) {
+  cabecalho.classList.toggle('menu-aberto', aberto);
+  botaoMenu.setAttribute('aria-expanded', String(aberto));
+  botaoMenu.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+  atualizarAlturaCabecalho();
+}
+cabecalho.classList.add('menu-pronto');
+botaoMenu.hidden = false;
+botaoMenu.addEventListener('click', () => abrirMenu(botaoMenu.getAttribute('aria-expanded') !== 'true'));
+menuPrincipal.addEventListener('click', evento => { if (evento.target.closest('a')) abrirMenu(false); });
+document.addEventListener('keydown', evento => {
+  if (evento.key === 'Escape' && botaoMenu.getAttribute('aria-expanded') === 'true') {
+    abrirMenu(false); botaoMenu.focus();
+  }
+});
+window.matchMedia('(max-width: 880px)').addEventListener('change', () => abrirMenu(false));
+new ResizeObserver(atualizarAlturaCabecalho).observe(cabecalho);
+atualizarAlturaCabecalho();
+
+/* ------------------------------------------------------------------ API ---
+ * A landing também é publicada em hospedagem estática (sem backend). Toda
+ * chamada é opcional: se a API não responder, a página mantém os números de
+ * referência e os formulários avisam que o acesso é pela rede da Prefeitura.
+ */
+const API = '/api';
+let apiViva = true;
+
+async function chamar(caminho, opcoes = {}) {
+  const resposta = await fetch(API + caminho, {
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(15000),
+    ...opcoes,
+  });
+  let corpo = null;
+  try { corpo = await resposta.json(); } catch { /* resposta sem JSON */ }
+  if (!resposta.ok) throw new Error(corpo?.erro || 'Não foi possível concluir a operação.');
+  return corpo?.dados;
+}
+
+function mostrar(id, tipo, texto) {
+  const el = document.getElementById(id);
+  el.className = 'aviso ' + tipo;
+  el.textContent = texto;
+}
+
+function ocupado(form, ligado, rotulo) {
+  const botao = form.querySelector('button[type=submit]');
+  botao.disabled = ligado;
+  if (ligado) { botao.dataset.rotulo = botao.textContent; botao.textContent = rotulo; }
+  else if (botao.dataset.rotulo) botao.textContent = botao.dataset.rotulo;
+}
+
+const semApi = 'Plataforma indisponível nesta página. Acesse pela rede da Prefeitura ou fale com o NEPeS.';
+
+/* ------------------------------------------------- números e áreas do acervo */
+const PADRAO = { profissionais: '—', protocolos: '—', capacitacoes: '—', materiais: '—' };
+
+function preencherNumeros(valores) {
+  for (const [chave, valor] of Object.entries(valores)) {
+    const el = document.querySelector(`[data-numero="${chave}"]`);
+    if (el) el.textContent = valor;
+  }
+}
+
+async function carregarVitrine() {
+  preencherNumeros(PADRAO);
+  try {
+    const [politicas, protocolos, cursos, produtos, resumo] = await Promise.all([
+      chamar('/politicas'), chamar('/protocolos'), chamar('/cursos'), chamar('/produtos'), chamar('/resumo'),
+    ]);
+    const materiais = politicas.reduce((soma, p) => soma + p.materiais.length, 0);
+    preencherNumeros({
+      profissionais: resumo.profissionais,
+      protocolos: protocolos.length,
+      capacitacoes: cursos.length,
+      materiais,
+    });
+
+    const areas = document.getElementById('lista-areas');
+    areas.innerHTML = '';
+    for (const p of politicas) {
+      const ficha = document.createElement('span');
+      ficha.className = 'ficha';
+      ficha.style.borderColor = p.cor || '';
+      ficha.textContent = p.nome;
+      const contagem = document.createElement('b');
+      contagem.textContent = p.materiais.length;
+      ficha.appendChild(contagem);
+      areas.appendChild(ficha);
+    }
+
+    const vitrine = document.getElementById('lista-produtos');
+    vitrine.innerHTML = '';
+    for (const produto of produtos.slice(0, 3)) {
+      const cartao = document.createElement('div');
+      cartao.className = 'cartao';
+      const tipo = document.createElement('div');
+      tipo.className = 'mono';
+      tipo.style.color = 'var(--texto-fraco)';
+      tipo.textContent = produto.tipo + (produto.ano ? ` · ${produto.ano}` : '');
+      const titulo = document.createElement('h3');
+      titulo.textContent = produto.titulo;
+      const desc = document.createElement('p');
+      desc.textContent = produto.descricao || '';
+      cartao.append(tipo, titulo, desc);
+      vitrine.appendChild(cartao);
+    }
+  } catch {
+    apiViva = false;
+    document.getElementById('lista-areas').innerHTML =
+      ['Saúde da Mulher', 'Saúde da Criança', 'Saúde do Homem', 'Saúde do Idoso',
+       'Saúde Mental', 'Atenção Primária'].map(nome => {
+        const span = document.createElement('span');
+        span.className = 'ficha';
+        span.textContent = nome;
+        return span.outerHTML;
+      }).join('');
+  }
+}
+
+/* ------------------------------------------------------------------ acesso */
+document.getElementById('form-login').addEventListener('submit', async evento => {
+  evento.preventDefault();
+  const form = evento.target;
+  mostrar('aviso-login', 'info', 'Verificando credenciais…');
+  ocupado(form, true, 'Entrando…');
+  try {
+    const dados = await chamar('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: form.email.value.trim(), senha: form.senha.value }),
+    });
+    localStorage.setItem('maternar.token', dados.token);
+    localStorage.setItem('maternar.usuario', JSON.stringify({ nome: dados.usuario.nome, perfil: dados.usuario.perfil }));
+    const gestao = dados.usuario.perfil === 'Gestor' || dados.usuario.perfil === 'Administrador';
+    if (dados.usuario.senha_temporaria) {
+      mostrar('aviso-login', 'info', 'Senha provisória: troque a senha no seu perfil após entrar.');
+    } else {
+      mostrar('aviso-login', 'ok', `Bem-vinda(o), ${dados.usuario.nome.split(' ')[0]}! Redirecionando…`);
+    }
+    setTimeout(() => { window.location.href = dados.usuario.senha_temporaria ? '/app#perfil' : gestao ? '/painel' : '/app'; }, 900);
+  } catch (erro) {
+    mostrar('aviso-login', 'erro', apiViva ? erro.message : semApi);
+    ocupado(form, false);
+  }
+});
+
+document.getElementById('form-registro').addEventListener('submit', async evento => {
+  evento.preventDefault();
+  const form = evento.target;
+  ocupado(form, true, 'Enviando…');
+  try {
+    await chamar('/auth/registro', {
+      method: 'POST',
+      body: JSON.stringify({
+        nome: form.nome.value.trim(), email: form.email.value.trim(),
+        senha: form.senha.value, unidade: form.unidade.value.trim(),
+        cargo: form.cargo.value.trim(),
+      }),
+    });
+    form.reset();
+    mostrar('aviso-registro', 'ok',
+      'Solicitação registrada. A coordenação do NEPeS libera o acesso e você poderá entrar com a senha que criou.');
+  } catch (erro) {
+    mostrar('aviso-registro', 'erro', apiViva ? erro.message : semApi);
+  } finally {
+    ocupado(form, false);
+  }
+});
+
+document.getElementById('form-certificado').addEventListener('submit', async evento => {
+  evento.preventDefault();
+  const form = evento.target;
+  const codigo = form.codigo.value.trim().toUpperCase();
+  ocupado(form, true, 'Consultando…');
+  try {
+    const cert = await chamar('/certificados/verificar/' + encodeURIComponent(codigo));
+    mostrar('aviso-certificado', 'ok',
+      `Certificado válido — ${cert.portador}, ${cert.curso} (${cert.horas}h), emitido em ${cert.emitido_em.slice(0, 10)}.`);
+  } catch (erro) {
+    mostrar('aviso-certificado', 'erro', apiViva ? erro.message : semApi);
+  } finally {
+    ocupado(form, false);
+  }
+});
+
+/* Quem já está autenticado vê o atalho para onde estava. */
+function atalhoDeQuemJaEntrou() {
+  const bruto = localStorage.getItem('maternar.usuario');
+  if (!bruto || !localStorage.getItem('maternar.token')) return;
+  try {
+    const usuario = JSON.parse(bruto);
+    const gestao = usuario.perfil === 'Gestor' || usuario.perfil === 'Administrador';
+    mostrar('aviso-login', 'info', `Sessão de ${usuario.nome} aberta neste navegador.`);
+    const atalho = document.createElement('a');
+    atalho.className = 'btn btn-primario';
+    atalho.style.marginTop = '12px';
+    atalho.href = gestao ? '/painel' : '/app';
+    atalho.textContent = gestao ? 'Ir para o painel de gestão' : 'Continuar na plataforma';
+    document.getElementById('aviso-login').after(atalho);
+  } catch { localStorage.removeItem('maternar.usuario'); }
+}
+
+document.getElementById('recuperar-senha')?.addEventListener('click', async () => {
+  const email = document.getElementById('form-login').email.value.trim();
+  if (!email) return mostrar('aviso-login', 'erro', 'Preencha seu e-mail para solicitar a recuperação.');
+  try { const dados = await chamar('/auth/recuperar', { method: 'POST', body: JSON.stringify({ email }) }); mostrar('aviso-login', 'ok', dados.mensagem); }
+  catch (erro) { mostrar('aviso-login', 'erro', erro.message); }
+});
+
+carregarVitrine();
+atalhoDeQuemJaEntrou();
+</script>
+</body>
+</html>
