@@ -15,3 +15,6 @@ __pycache__/
 *.eml
 backend/.env.*
 !backend/.env.example
+
+# Generated static Netlify output
+/netlify-dist/
