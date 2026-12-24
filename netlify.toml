@@ -1,0 +1,5 @@
+# The Express server publishes a deliberately bounded static allowlist.
+# Netlify must never deploy the repository root.
+[build]
+  command = "node scripts/build-netlify-static.mjs"
+  publish = "netlify-dist"

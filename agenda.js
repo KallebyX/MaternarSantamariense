@@ -29,8 +29,11 @@ export function criarAgenda({api,esc,id,usuario}) {
     const numeroMes=Number(params.get('mes')),numeroAno=Number(params.get('ano'));
     const mes=Number.isInteger(numeroMes)&&numeroMes>=1&&numeroMes<=12?numeroMes:hoje.getMonth()+1;
     const ano=Number.isInteger(numeroAno)&&numeroAno>=2000&&numeroAno<=2100?numeroAno:hoje.getFullYear();
+    const listaCompleta=params.get('visao')==='lista';
     consulta.set('mes',mes);consulta.set('ano',ano);
-    const recebidos=await api(`/eventos?mes=${mes}&ano=${ano}`);
+    let recebidos;
+    try { recebidos=await api(listaCompleta?'/eventos':`/eventos?mes=${mes}&ano=${ano}`); }
+    catch (erro) { if(geracao!==geracaoRenderizacao)return ''; throw erro; }
     // O HTML antigo é descartado pelo app; seu estado também deve ser descartado.
     if(geracao!==geracaoRenderizacao)return '';
     paramsAtuais=consulta;eventos=recebidos;
@@ -39,20 +42,22 @@ export function criarAgenda({api,esc,id,usuario}) {
     const inicio=new Date(ano,mes-1,1),dias=new Date(ano,mes,0).getDate(),vazios=(inicio.getDay()+6)%7;
     const titulo=inicio.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
     const destino=delta=>{const d=new Date(ano,mes-1+delta,1);const p=new URLSearchParams(paramsAtuais);p.set('mes',d.getMonth()+1);p.set('ano',d.getFullYear());return '#agenda?'+p.toString();};
+    const visao=valor=>{const p=new URLSearchParams(paramsAtuais);valor==='lista'?p.set('visao','lista'):p.delete('visao');return '#agenda?'+p.toString();};
     const celulas=Array.from({length:vazios},()=>'<div class="agenda-dia agenda-dia-vazio" aria-hidden="true"></div>');
-    for(let dia=1;dia<=dias;dia++) {
+    for(let dia=1;!listaCompleta&&dia<=dias;dia++) {
       const lista=filtrados.filter(e=>e.dia===dia),atual=hoje.getFullYear()===ano&&hoje.getMonth()+1===mes&&hoje.getDate()===dia;
       celulas.push(`<div class="agenda-dia${atual?' agenda-hoje':''}"${atual?' aria-current="date"':''}><span class="agenda-numero">${dia}${atual?'<span class="sr-only"> (hoje)</span>':''}</span>${lista.map(e=>`<a class="agenda-marcacao" href="#agenda-evento-${e.id}" data-agenda-ir="${e.id}" style="--agenda-cor:${cores[e.origem]||cores.Maternar}" title="${esc(e.origem+' · '+e.hora+' · '+e.titulo)}"><span>${esc(e.hora)}</span><span>${esc(e.titulo)}</span><span class="sr-only"> · ${esc(e.origem)}</span></a>`).join('')}</div>`);
     }
     return `<section data-agenda-root aria-label="Agenda coletiva">
       <p>Consulte os encontros da rede e organize atividades com a equipe da sua unidade.</p>
       <form class="filtros" data-agenda-filtro><label>Busca<input type="search" name="q" value="${esc(q)}" placeholder="Atividade, local ou equipe"></label><label>Publicado por<select name="origem"><option value="">Todos</option>${origens.map(o=>`<option${o===origem?' selected':''}>${o}</option>`).join('')}</select></label><button>Filtrar</button></form>
-      <nav class="agenda-navegacao" aria-label="Navegar pelos meses">${ano>2000||mes>1?`<a class="botao" href="${esc(destino(-1))}" aria-label="Mês anterior">← Anterior</a>`:'<span></span>'}<h2>${esc(titulo)}</h2>${ano<2100||mes<12?`<a class="botao" href="${esc(destino(1))}" aria-label="Próximo mês">Próximo →</a>`:'<span></span>'}</nav>
+      <nav class="agenda-navegacao" aria-label="Visualização da agenda"><a class="botao" href="${esc(visao('calendario'))}"${!listaCompleta?' aria-current=\"page\"':''}>Calendário</a><a class="botao" href="${esc(visao('lista'))}"${listaCompleta?' aria-current=\"page\"':''}>Lista completa</a></nav>
+      ${listaCompleta?'':`<nav class="agenda-navegacao" aria-label="Navegar pelos meses">${ano>2000||mes>1?`<a class="botao" href="${esc(destino(-1))}" aria-label="Mês anterior">← Anterior</a>`:'<span></span>'}<h2>${esc(titulo)}</h2>${ano<2100||mes<12?`<a class="botao" href="${esc(destino(1))}" aria-label="Próximo mês">Próximo →</a>`:'<span></span>'}</nav>
       <ul class="agenda-legenda" aria-label="Legenda">${origens.map(o=>`<li><span style="background:${cores[o]}" aria-hidden="true"></span>${o}</li>`).join('')}</ul>
-      <div class="agenda-calendario" aria-label="Calendário de ${esc(titulo)}"><div class="agenda-semana">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<span>${d}</span>`).join('')}</div><div class="agenda-dias">${celulas.join('')}</div></div>
-      <p role="status" data-agenda-status>${filtrados.length} atividade(s) em ${esc(titulo)}.</p>
+      <div class="agenda-calendario" aria-label="Calendário de ${esc(titulo)}"><div class="agenda-semana">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<span>${d}</span>`).join('')}</div><div class="agenda-dias">${celulas.join('')}</div></div>`}
+      <p role="status" data-agenda-status>${filtrados.length} atividade(s) ${listaCompleta?'em todos os períodos':'em '+esc(titulo)}.</p>
       <details class="cartao agenda-nova"><summary>Adicionar atividade</summary>${formulario()}</details>
-      <h2>Atividades do mês</h2><div class="lista agenda-lista">${filtrados.map(cartao).join('')||'<div class="vazio">Nenhuma atividade para os filtros selecionados.</div>'}</div>
+      <h2>${listaCompleta?'Todas as atividades':'Atividades do mês'}</h2><div class="lista agenda-lista">${filtrados.map(cartao).join('')||'<div class="vazio">Nenhuma atividade para os filtros selecionados.</div>'}</div>
     </section>`;
   }
   async function atualizar(mensagem,raiz,consulta) {
@@ -80,7 +85,7 @@ export function criarAgenda({api,esc,id,usuario}) {
         const dados=Object.fromEntries(new FormData(form)),[ano,mes,dia]=dados.data.split('-').map(Number);delete dados.data;
         await api('/eventos'+(form.dataset.agendaForm?'/'+id(form.dataset.agendaForm):''),{method:form.dataset.agendaForm?'PUT':'POST',body:{...dados,ano,mes,dia}});
         if(!raiz.isConnected)return;
-        if(paramsDaTela.get('mes')!==String(mes)||paramsDaTela.get('ano')!==String(ano)){paramsDaTela.set('mes',mes);paramsDaTela.set('ano',ano);location.hash='agenda?'+paramsDaTela;}
+        if(paramsDaTela.get('visao')!=='lista'&&(paramsDaTela.get('mes')!==String(mes)||paramsDaTela.get('ano')!==String(ano))){paramsDaTela.set('mes',mes);paramsDaTela.set('ano',ano);location.hash='agenda?'+paramsDaTela;}
         else await atualizar('Atividade salva.',raiz,paramsDaTela);
       }catch(erro){aviso.textContent=erro.message;aviso.hidden=false;}finally{botao.disabled=false;}
     }));
