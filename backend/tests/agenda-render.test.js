@@ -44,3 +44,50 @@ test('resposta de mês anterior não substitui o mês ativo nem suas ações de 
     URL.createObjectURL=anterior.create;URL.revokeObjectURL=anterior.revoke;
   }
 });
+
+
+test("lista completa consulta todos os períodos, preserva busca e volta ao mês",async()=>{
+  const calls=[];
+  const base={dia:23,ano:2026,hora:"14:00",local:"Sala QA",origem:"Profissionais",visibilidade:"rede",pode_editar:true};
+  const jan={...base,id:1,mes:1,titulo:"Encontro janeiro"};
+  const feb={...base,id:2,mes:2,titulo:"Encontro fevereiro"};
+  const hidden={...base,id:3,mes:3,titulo:"Outra atividade",origem:"Maternar"};
+  const agenda=criarAgenda({api:async path=>{calls.push(path);return path==="/eventos"?[jan,feb,hidden]:[jan];},esc:String,id:encodeURIComponent,usuario:()=>({perfil:"Profissional",equipe_agenda:"QA"})});
+  const lista=await agenda.renderizar(new URLSearchParams("visao=lista&mes=1&ano=2026&q=Encontro&origem=Profissionais"));
+  assert.deepEqual(calls,["/eventos"]);
+  assert.match(lista,/Todas as atividades/);
+  assert.match(lista,/Encontro janeiro/);assert.match(lista,/Encontro fevereiro/);
+  assert.doesNotMatch(lista,/Outra atividade|class="agenda-calendario"/);
+  const link=lista.match(/href="#agenda\?([^"]+)">Calendário/)[1];
+  const params=new URLSearchParams(link);
+  assert.equal(params.get("visao"),null);assert.equal(params.get("mes"),"1");assert.equal(params.get("q"),"Encontro");
+  const calendario=await agenda.renderizar(params);
+  assert.deepEqual(calls,["/eventos","/eventos?mes=1&ano=2026"]);
+  assert.match(calendario,/Atividades do mês|Calendário de janeiro/);
+  assert.doesNotMatch(calendario,/Encontro fevereiro/);
+});
+
+test("resposta antiga da lista não substitui mês já selecionado",async()=>{
+  const todas=adiar(),mes=adiar();
+  const base={dia:23,ano:2026,hora:"14:00",local:"QA",origem:"Profissionais",visibilidade:"rede",pode_editar:true};
+  const agenda=criarAgenda({api:path=>path==="/eventos"?todas.promessa:mes.promessa,esc:String,id:encodeURIComponent,usuario:()=>({perfil:"Profissional",equipe_agenda:"QA"})});
+  const antiga=agenda.renderizar(new URLSearchParams("visao=lista&mes=1&ano=2026"));
+  const atual=agenda.renderizar(new URLSearchParams("mes=2&ano=2026"));
+  mes.resolver([{...base,id:2,mes:2,titulo:"Atual"}]);
+  assert.match(await atual,/Atual/);
+  todas.resolver([{...base,id:1,mes:1,titulo:"Antiga"}]);
+  assert.equal(await antiga,"");
+});
+
+
+test("erro da lista antiga não substitui a visão atual",async()=>{
+  let rejeitar;
+  const antiga=new Promise((_,reject)=>{ rejeitar=reject; });
+  const agenda=criarAgenda({api:path=>path==="/eventos"?antiga:Promise.resolve([]),esc:String,id:encodeURIComponent,usuario:()=>({perfil:"Profissional"})});
+  const anterior=agenda.renderizar(new URLSearchParams("visao=lista"));
+  assert.match(await agenda.renderizar(new URLSearchParams("mes=2&ano=2026")),/Atividades do mês/);
+  rejeitar(new Error("falha QA antiga"));
+  assert.equal(await anterior,"");
+  const ativa=criarAgenda({api:async()=>{throw new Error("falha ativa");},esc:String,id:encodeURIComponent,usuario:()=>({perfil:"Profissional"})});
+  await assert.rejects(ativa.renderizar(new URLSearchParams("visao=lista")),/falha ativa/);
+});
