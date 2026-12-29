@@ -1,5 +1,24 @@
 # Maternar Santa-mariense
 
+**EN — Continuing-education platform for Santa Maria's maternal-child health network
+(Brazil).** Education and communication platform for the maternal-child care network of
+Santa Maria, RS, developed with UFN/PPGSMI in partnership with NEPES (Santa Maria city
+health department). HTML/CSS/JavaScript frontend with an Express + SQLite API.
+Status: institutional system — per the documentation below, a version was active in the
+UFN institutional environment in November 2026, with further commits in December 2026; this repository is its public record,
+not a general-purpose open-source product. Run locally: Node.js 20+, then
+`cd backend && npm ci && cp .env.example .env && npm start`. License: no open-source
+license is granted here — institutional project (UFN/Prefeitura), including third-party
+logos/assets; do not reuse without the institutions' permission.
+
+**PT — Educação permanente da rede materno-infantil de Santa Maria** (UFN/PPGSMI +
+NEPES/Prefeitura). Sistema institucional; sem licença open source concedida aqui.
+Detalhes abaixo.
+
+---
+
+# Maternar Santa-mariense
+
 Plataforma de educação permanente e comunicação da rede materno-infantil de Santa Maria. Frontend em HTML/CSS/JavaScript e API Express com SQLite persistente.
 
 ## Ajustes solicitados pelo NEPeS — novembro de 2026
