@@ -17,16 +17,16 @@ jobs:
       pages: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Validate static publication rules
         run: node --test backend/tests/netlify-static.test.js
       - name: Build bounded static output
         run: node scripts/build-netlify-static.mjs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: netlify-dist
   deploy:
@@ -42,4 +42,4 @@ jobs:
     steps:
       - name: Deploy static artifact
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
